@@ -1,0 +1,3 @@
+1. Because old version and new version can run at the same time, which can cause a schema conflicts. We should add users.full_name to the schema first, wait until we can confirm the new field is safe and then remove users.display_name.
+2. Reducing TLL only decrease the possibility of conflict, but cannot eliminate it. A better fix would be introduce a distributed lock or implementing an optimistic locking mechanism.
+3. Thread pool exhausting can lead to all 50 workers being occupied, so other request cannot process resources either. Retries are amplified and we can resolve it by introduce circuit breaker or isolate requests that consume Service B.
