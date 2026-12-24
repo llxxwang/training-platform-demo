@@ -1,0 +1,193 @@
+You are implementing a technical interview assessment for a
+multi-tenant Certificate Admin Console.
+
+The planning phase is complete. Read the following files in order:
+
+1. AGENTS.md
+2. Assessment.pdf
+3. Design.md
+4. Task.md
+
+Treat Assessment.pdf as the source of truth for acceptance
+requirements. Follow the agreed technical decisions in Design.md.
+
+IMPORTANT: This assessment started in the previous planning
+conversation. Check the current time immediately and respect
+the original deadline recorded in AGENTS.md.
+
+Do not restart the one-hour timer.
+
+## 1. Implementation
+
+Implement the complete application using the confirmed stack:
+
+- React + TypeScript + Vite
+- React-Bootstrap + Bootstrap 5
+- Python + FastAPI
+- SQLite with WAL mode
+- Raw parameterized SQL using sqlite3
+- pytest + HTTPX
+- No Docker, ORM or unnecessary infrastructure
+
+Follow the confirmed database schema, API contract, business
+rules and technical constraints in Design.md.
+
+Prioritize functional correctness, tenant isolation, transaction
+safety and acceptance scenarios A1–A7 over visual polish.
+
+Implement incrementally and work autonomously. Do not stop for
+routine implementation decisions.
+
+## 2. Startup
+
+Provide a single executable command:
+
+./start.sh
+
+It must install or use declared dependencies, initialize the
+database, seed demo data and start the complete application.
+
+Verify startup and data persistence across restarts.
+
+## 3. Automated verification
+
+Create an executable verification script:
+
+./verify.sh
+
+It must automatically test every acceptance scenario A1–A7,
+including:
+
+- A1: Tenant isolation across all relevant endpoints.
+- A2: Sequential and concurrent idempotency.
+- A3: Idempotency key reuse with different payloads.
+- A4: Eligibility, learner outcomes and certificate reissuance.
+- A5: Tenant-local dates and DST conversion.
+- A6: Actual 100,000-row CSV exports, deterministic ordering,
+  filtering, performance and concurrent list requests.
+- A7: Idempotent revocation and audit integrity.
+
+Use isolated test databases and real concurrent requests where
+required. Do not modify the default demonstration dataset.
+
+Execute the verification script yourself. Investigate failures,
+correct defects and rerun tests within the available time.
+
+Report individual scenario results and actual execution times.
+Never claim an unexecuted test has passed.
+
+I will perform manual UI testing separately. Include a manual UI
+testing checklist in README.md and tell me as soon as the
+application is ready for manual testing. Continue your remaining
+work while I test.
+
+## 4. AI interaction evidence
+
+This is a mandatory assessment deliverable. Read Section 5
+carefully and implement the evidence collection workflow.
+
+Create:
+
+ai/
+  sessions/
+  session-index.csv
+  decision-log.md
+  completeness-declaration.md
+
+Also create an executable, independently rerunnable script:
+
+./scripts/export_ai_evidence.sh
+
+The script should collect the explicitly identified planning
+and implementation sessions from the native Codex session logs.
+
+Previous planning session ID:
+01a2a660-cb14-7d91-85d2-8b5925378c67
+
+Previous planning session source:
+~/.codex/sessions/2026/12/23/rollout-2026-12-23T20-48-11-01a2a660-cb14-7d91-85d2-8b5925378c67.jsonl
+
+Identify and include the current implementation session and
+any other AI sessions actually used for this assessment.
+
+Requirements:
+
+- Preserve complete original chronological interaction evidence.
+- Include prompts, assistant responses, tool calls, file edits,
+  commands, unsuccessful attempts, errors and available metadata.
+- Do not substitute curated summaries for original exports.
+- Do not collect unrelated conversations.
+- Review and narrowly redact credentials and private third-party
+  information before committing or sharing evidence.
+- Generate the session index with the exact required columns.
+- Associate sessions with relevant Git commits.
+- Clearly disclose any export limitations.
+- Support rerunning the export after this conversation ends.
+- Document the final export command in README.md.
+
+Maintain a genuine engineering decision log. Relevant decisions
+from the planning conversation include:
+
+1. Accepted synchronous bulk issuance.
+2. Corrected the initial AI recommendation to prohibit
+   reissuance. We allow reissuance while enforcing at most one
+   active certificate per tenant, course and learner.
+3. Selected SQLite and raw SQL to minimize setup complexity.
+4. Selected fixed pagination of 20 and excluded unnecessary
+   filters to control scope.
+
+Link decisions to actual session IDs, commits and verification
+evidence. Do not fabricate mistakes or verification results.
+
+## 5. Git and documentation
+
+Commit meaningful increments throughout implementation.
+Do not leave everything for one final commit.
+
+Keep planning documents and AI instruction files tracked.
+
+Create README.md containing:
+
+- Architecture and prerequisites
+- One-command startup instructions
+- Demo actors and actor headers
+- Database initialization
+- API usage examples
+- 100,000-row data generation instructions
+- Automated verification instructions
+- Reproduction steps for A1–A7
+- Manual UI testing checklist
+- AI evidence export instructions
+- Known limitations, defects and unfinished work
+
+Do not commit dependencies, virtual environments, generated
+databases, build artifacts or credentials.
+
+## 6. Independent assessment section
+
+Section 6 must be completed exclusively by me without AI.
+
+Do not create, read, edit, summarize, answer, proofread or
+otherwise assist with written-answers.md.
+
+Leave the independent completion declaration for me to confirm.
+
+## 7. Final handoff
+
+Before the implementation cutoff, provide:
+
+- Application URL and startup command
+- Verification command and actual A1–A7 results
+- Manual testing instructions
+- AI evidence collection status
+- Commands I must run after the conversation ends to finalize
+  the AI evidence
+- Git commit history and latest commit SHA
+- Known defects and remaining work
+- Remaining time before the assessment deadline
+
+Respect the assessment time limit. If time is insufficient,
+prioritize working core functionality and honest reporting.
+
+Do not spend time repeating the planning discussion.
+Begin implementation immediately.
