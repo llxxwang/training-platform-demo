@@ -119,6 +119,52 @@ Seed actor options in the UI. Send X-Actor with the admin email. Unknown or miss
 
 Register static paths before ID routes. Share list/export filtering and ordering. Trim q and match a literal case-insensitive substring of learner name OR serial, escaping SQL wildcards. Allow sort by learner, course, serial, issue_date or status, asc or desc. Default issue_date desc. Always append certificate ID desc. Validate page and ordering. Include both statuses. Stream UTF-8 CSV with proper quoting, batching fetchmany and closing the cursor on disconnect. Columns in order are learner name, course title, serial number and local issue date YYYY-MM-DD.
 
+### Wire format
+
+These are project defaults for the frontend, backend and verification script. Use HTTP 200 for every successful call including retries, empty collections and mixed bulk outcomes. Return application/json except for successful CSV. IDs are positive integers. Use snake_case. X-Actor is a demo selector, so anyone who knows an email can impersonate that actor. Do not rely on it for production authentication.
+
+- GET /api/courses returns {"items":[{"id":1,"title":"Safety 101"}]} ordered by ID.
+- GET /api/certificates?q=Alex&sort=issue_date&direction=desc&page=1 returns {"items":[...],"total":1,"page":1,"page_size":20}. Total counts all matches before pagination. Missing q means all. A page past the end returns empty items with the actual total. Export accepts only q, sort and direction. Reject unsupported query keys and invalid values with 422.
+- Each list item, detail response and revoke response uses the same object below. Revoke needs no request body or idempotency header. The local timestamp includes the UTC offset. Render it in the supplied tenant zone, independent of browser settings.
+
+```json
+{
+  "id": 42, "serial_number": "CERT-B71C", "status": "ACTIVE",
+  "learner_id": 7, "learner_name": "Alex Lee", "course_id": 1, "course_title": "Safety 101",
+  "issued_at": "2026-01-10T13:30:00Z", "local_issue_date": "2026-01-11",
+  "issued_at_local": "2026-01-11T00:30:00+11:00", "revoked_at": null
+}
+```
+
+- POST /api/certificates/bulk-issue accepts application/json with exactly one positive integer course_id. Require a nonblank Idempotency-Key string. UI generates UUIDs. Return one result per enrollment, with outcome-specific fields as shown. Empty courses return zero counts and an empty results array. Persist the operation_id and complete response even for all-skipped runs.
+
+```json
+{
+  "operation_id": "d7e165fa-118b-47bd-9010-ff62ebc7292d",
+  "counts": {"issued": 1, "skipped": 1, "failed": 1},
+  "results": [
+    {"learner_id": 7, "learner_name": "Alex Lee", "outcome": "issued", "certificate_id": 42, "serial_number": "CERT-B71C"},
+    {"learner_id": 8, "learner_name": "Sam King", "outcome": "skipped", "reason": "COURSE_INCOMPLETE"},
+    {"learner_id": 9, "learner_name": "Jo Hill", "outcome": "failed", "reason": "ISSUANCE_FAILED"}
+  ]
+}
+```
+
+- CSV uses Content-Type text/csv with UTF-8 and Content-Disposition attachment; filename="certificates.csv". Exact header is learner_name,course_title,serial_number,local_issue_date. No matches yield a header only.
+- Errors use {"detail":"NOT_FOUND"}. Use 401 UNKNOWN_ACTOR, 404 NOT_FOUND, 409 IDEMPOTENCY_CONFLICT, 422 INVALID_REQUEST (including missing key), 503 DATABASE_BUSY and 500 INTERNAL_ERROR. Normalize framework validation errors. Never expose SQL, another tenant's data or raw exception messages.
+
+### Acceptance constraints
+
+| Case | Implementation and verification |
+|---|---|
+| A1 | Resolve actor before resource checks. Include tenant in count queries, course selection, detail, mutations and CSV. Foreign IDs and absent IDs must look identical. Reject tenant override parameters even on list/export. Clear previous actor results on switch. |
+| A2 | Use independent SQLite connections and concurrent HTTP clients against a file-backed database. Synchronize first submissions before sending. Assert all normal concurrent callers get 200 with identical operation IDs and bodies. A busy error fails this check. Retry ambiguous failures with the same key and body. |
+| A3 | Parse JSON before strict schema validation. Compare canonical JSON with sorted object keys, ignoring formatting. A changed valid JSON body under a used key returns 409 even with extra fields. A new key with extra fields gets 422. Malformed JSON gets 422. Ensure FastAPI does not strip fields before comparison. |
+| A4 | Include incomplete and already-active enrollments in results. Counts sum to enrollment count. Roll back row-local failures before reporting failed. Unexpected errors abort the operation. Test that an audit insertion failure leaves no orphan certificate. |
+| A5 | Use zoneinfo and aware UTC datetimes. Sort issue_date using local_issue_date then id DESC even when sorting ascending. Test two rows on the same local date whose IDs and UTC order disagree. |
+| A6 | Parameterize values and allowlist sort expressions. Use a separate read connection for the life of each export, close in finally and avoid buffering all rows. Time both HTTP downloads through the last byte on unchanged data. While consuming the first stream, issue a list request on another connection and verify completion before the stream ends. Compare parsed CSV against independent fixture expectations. |
+| A7 | Begin a write transaction before checking state. Require one affected row before writing the revocation event. Audit failure rolls back the status change. Repeating revoke returns 200 with the original revoked_at. Revoking an old serial again must leave a reissued certificate active. |
+
 ## Transaction rules
 
 Bulk issuance is synchronous. Require a nonempty key. Start BEGIN IMMEDIATE before lookup. Compare the complete canonical JSON payload for an existing actor/key before discarding or validating extra fields. Same payload returns the original result even after revocation. Changed payload returns 409 without overwriting anything. For new keys validate course-only input and tenant ownership before writes.
