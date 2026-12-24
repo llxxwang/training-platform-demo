@@ -4,5 +4,4 @@ dist/
 *.db*
 __pycache__/
 .pytest_cache/
-written-answers.md.tmp
 .env-local/

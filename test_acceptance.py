@@ -120,6 +120,14 @@ def test_A1(api):
             issue(api, course=cid, actor=W),
         ]:
             assert r.status_code == 404 and r.json() == {"detail": "NOT_FOUND"}
+    assert api.get(C, headers={"X-Actor": ""}).status_code == 401
+    assert api.get(C + "?sort=learner%20desc").status_code == 422
+    assert api.get(CSV + "?direction=sideways").status_code == 422
+    assert api.get(CSV + "?page=2").status_code == 422
+    assert api.get(C + "?page=0").status_code == 422
+    assert api.get(C + "?q=%25").json()["total"] == 0
+    assert rows(api.get(CSV + "?q=_")) == [HEADER]
+    assert api.get(C + "?q=%20eAsT-a%20").json()["total"] == 1
     assert counts() == before
     assert issue(api).status_code == issue(api, course=2, actor=W).status_code == 200
 
@@ -170,6 +178,18 @@ def test_A3(api):
     assert issue(api, "fresh", ignored=True).status_code == 422
     assert issue(api, "").status_code == 422
     assert api.post(C + "/bulk-issue", json={"course_id": 1}).status_code == 422
+    headers = {"Content-Type": "application/json", "Idempotency-Key": "once"}
+    for malformed in ["{", '{"course_id":NaN}']:
+        assert (
+            api.post(C + "/bulk-issue", content=malformed, headers=headers).status_code
+            == 422
+        )
+    assert (
+        api.post(
+            C + "/bulk-issue", content='{ "course_id" : 1 }', headers=headers
+        ).json()
+        == original
+    )
     assert issue(api).json() == original and counts() == before
 
 
