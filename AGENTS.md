@@ -8,5 +8,6 @@ Build locally with FastAPI, Python sqlite3, SQLite WAL, React, TypeScript, Vite,
 
 - Keep HTTP validation, service transactions and parameterized repository SQL distinct. Allowlist dynamic SQL identifiers and directions. Derive tenant from actor on every request.
 - Use real file-backed databases for concurrency checks. Never run destructive test setup against the quick-start database.
+- Codex must implement and run ./verify.sh for A1–A7 including the full export benchmark. The candidate will test the UI separately. Provide the manual checklist in README and leave its results for the candidate to record.
 - Commit working increments and keep these instructions tracked. Record commands, failures, corrections, measured results and commit references as you go. Never invent evidence or claim unrun tests.
 - Preserve every session, including this planning session. Follow Task.md for export and redaction. Never commit secrets, private third-party data, local databases, dependency caches or build products. Do not send the submission externally.

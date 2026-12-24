@@ -11,7 +11,10 @@ Dec 23, 2026 Pacific. Check time now. Aim to hand back by 21:33. Absolute cutoff
 - [ ] Wire the React screen to all endpoints. Finish ./start.sh and verify clean startup and restart persistence. Exercise actor changes, errors, empty state, pagination, double-click prevention and revoke cancellation.
 - [ ] Provide ./verify.sh with pytest and HTTPX using temporary SQLite files. Run the following checks. Record observed results, failures and fixes. Document reproducible commands, IDs or discovery steps and expected outcomes for every scenario in README.
 
-## Acceptance checks
+## Automated acceptance checks
+
+- [ ] Make ./verify.sh executable and runnable from the project root with documented prerequisites. Prepare dependencies, create fresh temporary databases, seed fixtures and start a dedicated local test server on a free port. Wait for readiness. Clean up test processes and scratch data on exit. Allow the candidate to use ./start.sh concurrently without changing their data.
+- [ ] Run all seven scenarios by default, including the full A6 benchmark. Use pytest and HTTPX with explicit assertions on responses and database state. Isolate scenarios so mutations cannot affect later tests. Report each A1–A7 result, elapsed times and useful failure details. Exit nonzero on failure, missing coverage or skipped scenarios. Run the suite, fix defects within the deadline and report any incomplete checks honestly.
 
 - [ ] A1 Bob sees West only in list, courses and CSV. East detail and revoke return 404. East bulk rejected. Verify unchanged certificate and audit counts. Test unknown actor.
 - [ ] A2 Issue concurrently with a fresh shared key, then replay sequentially. Compare full results and count one certificate and one issuance event per eligible learner. Also race different keys and verify one active record.
@@ -20,6 +23,16 @@ Dec 23, 2026 Pacific. Check time now. Aim to hand back by 21:33. Absolute cutoff
 - [ ] A5 Seed 2026-01-10T13:30:00Z. Verify East 2026-01-11 00:30 and West 2026-01-10 21:30. Compare list order and CSV dates including same-local-day ties.
 - [ ] A6 Generate 100,000 East certificates. Run two real HTTP exports with search and tied sort keys. Each must complete within 60 seconds. Compare exact matching rows and order against independent expectations. While first stream is open, ensure list returns before export ends. Record timings.
 - [ ] A7 Revoke twice. Verify unchanged second result and exactly one revocation event.
+
+## Candidate UI walkthrough
+
+Copy this checklist into README with seeded names and expected results. Keep manual results separate from automated results. The script covers concurrency, audit counts and key replay even when these cannot be observed in the UI.
+
+- [ ] Start with ./start.sh. Switch Alice and Bob, verify each tenant's distinct serials and the A5 local times in detail. Switch back and check stale details are cleared.
+- [ ] Search by partial learner name and serial, try a no-match query, clear it, sort both ways and page through results. Provide a fixture or documented separate dataset with more than 20 rows. Verify CSV includes all pages in the displayed order.
+- [ ] Issue a mixed course. Check processing feedback, disabled duplicate submission, outcomes and reasons. Run again and verify active holders are skipped.
+- [ ] Cancel a revocation, then confirm it. Refresh to verify persistence. Issue again and verify a new active serial alongside the old revoked one.
+- [ ] Check loading and recoverable errors using browser network throttling and offline mode. Restore connectivity and retry.
 
 ## Evidence and handoff
 
